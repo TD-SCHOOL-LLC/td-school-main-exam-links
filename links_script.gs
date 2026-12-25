@@ -4,7 +4,8 @@
  */
 const SHEET_NAME = 'Links';
 const ADMIN_PASSWORD = 'td.link2026';
-const LEVELS = ['Pre-A1', 'A1', 'A2/B1', 'B1+/B2', 'C1/C2'];
+const LEVELS = ['Before Pre-A1', 'Pre-A1', 'A1 Movers', 'A2 Starters', 'B1', 'B1+/B2', 'C1/C2'];
+const RENAMED = { 'A1': 'A1 Movers', 'A2/B1': 'A2 Starters' };
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -15,7 +16,17 @@ function sheet_() {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, 5).setFontWeight('bold');
   }
+  renameLevels_(sh);
   return sh;
+}
+// köhnə səviyyə adlarını cədvəldə yeniləyir
+function renameLevels_(sh) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  const range = sh.getRange(2, 2, n, 1);
+  const v = range.getValues();
+  if (!v.some(function (r) { return RENAMED[r[0]]; })) return;
+  range.setValues(v.map(function (r) { return [RENAMED[r[0]] || r[0]]; }));
 }
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);

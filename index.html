@@ -94,13 +94,14 @@
 
 <script>
 /* ===== AYARLAR ===== */
-const LEVELS = ["Pre-A1", "A1", "A2/B1", "B1+/B2", "C1/C2"];
+const LEVELS = ["Before Pre-A1", "Pre-A1", "A1 Movers", "A2 Starters", "B1", "B1+/B2", "C1/C2"];
+const RENAMED = { "A1":"A1 Movers", "A2/B1":"A2 Starters" };
 const ADMIN_PASSWORD = "td.link2026";
 // Google Apps Script linkini bura yaz (links_script.gs deploy edəndən sonra).
 // Boş qalsa, linklər yalnız bu brauzerdə saxlanılır (test rejimi).
 const LINKS_API = "https://script.google.com/macros/s/AKfycbzObryJbwFlHXVULyEvSSQlN6Lj128ahZe7MCnYVODP92UBnNFHBPfD_eLehW55vhXzqg/exec";
 
-let links = [], current = LEVELS[0], isAdmin = false, adminPass = "";
+let links = [], current = "Pre-A1", isAdmin = false, adminPass = "";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -108,7 +109,7 @@ async function loadLinks(){
   if(LINKS_API){
     const r = await fetch(LINKS_API);
     const j = await r.json();
-    links = j.links || [];
+    links = (j.links || []).map(x => ({ ...x, level: RENAMED[x.level] || x.level }));
   } else {
     try{ links = JSON.parse(localStorage.getItem('td_links') || '[]'); }catch(e){ links = []; }
   }
@@ -135,13 +136,14 @@ const mkStages = (c) => [
   { code:c+".End", name:"End of Level Assessment", sub:"Keçid imtahanı" }
 ];
 const STAGES = {
-  "A1": [
+  "A1 Movers": [
     { code:"A1.1", name:"Foundation",    sub:"Təməl mərhələsi" },
     { code:"A1.2", name:"Development",   sub:"İnkişaf mərhələsi" },
     { code:"A1.3", name:"Consolidation", sub:"Möhkəmləndirmə mərhələsi" },
     { code:"End",  name:"End of Level Assessment", sub:"Keçid imtahanı" }
   ],
-  "A2/B1": mkStages("A2B1"),
+  "A2 Starters": mkStages("A2B1"),
+  "B1": mkStages("B1"),
   "B1+/B2": mkStages("B1B2"),
   "C1/C2": mkStages("C1C2")
 };
@@ -281,16 +283,16 @@ const SEED = [
   ["Pre-A1","", 'Listening Check - 1 - "School Supplies"', "https://hummirs.github.io/td-school-exam-pre-A1-september2026./"],
   ["Pre-A1","", 'Speaking Check - 1 - "Bedroom"', "https://td-school-llc.github.io/td-school-exam-pre-A1-october2026/"],
   ["Pre-A1","", 'Listening Check - 2 - "Clothes"', "https://td-school-llc.github.io/td-school-exam-pre-A1-no8/"],
-  ["A1","A1.1", 'Language Use Assessment - "Subject Pronouns and Verb To Be"', "https://td-school-llc.github.io/td-school-exam-1st/"],
-  ["A1","A1.1", 'Listening Assessment - "Greetings"', "https://hummirs.github.io/td-school-exam-a1-august2026./"],
-  ["A1","A1.1", 'Speaking Assessment - "Personal Introduce"', "https://hummirs.github.io/td-school-exam-a1-september2026../"],
-  ["A1","A1.1", 'Writing Assessment - "My School"', "https://td-school-llc.github.io/td-school-exam-a1-october2026/"],
-  ["A1","A1.1", 'Language Use Assessment - "Vocabs, Idioms, Grammar"', "https://td-school-llc.github.io/td-school-exam-a1-no8/"],
-  ["A2/B1","A2B1.1", 'Language Use Assessment - "Verb "To Be" in Positive, Negative, Interrogative, Forms and Word Order"', "https://hummirs.github.io/td-school-exam-a2-1st/"],
-  ["A2/B1","A2B1.1", 'Reading Assessment - "Family Relationship"', "https://hummirs.github.io/td-school-exam-a2-b1-august2026/"],
-  ["A2/B1","A2B1.1", 'Writing Assessment - "Friends"', "https://hummirs.github.io/td-school-exam-a2-b1-september2026./"],
-  ["A2/B1","A2B1.1", 'Speaking Assessment - "Daily Routine"', "https://td-school-llc.github.io/td-school-exam-a2-b1-october2026/"],
-  ["A2/B1","A2B1.1", 'Language Use Assessment - "Vocabs, Idioms, Grammar"', "https://td-school-llc.github.io/td-school-exam-a2-b1-no8/"],
+  ["A1 Movers","A1.1", 'Language Use Assessment - "Subject Pronouns and Verb To Be"', "https://td-school-llc.github.io/td-school-exam-1st/"],
+  ["A1 Movers","A1.1", 'Listening Assessment - "Greetings"', "https://hummirs.github.io/td-school-exam-a1-august2026./"],
+  ["A1 Movers","A1.1", 'Speaking Assessment - "Personal Introduce"', "https://hummirs.github.io/td-school-exam-a1-september2026../"],
+  ["A1 Movers","A1.1", 'Writing Assessment - "My School"', "https://td-school-llc.github.io/td-school-exam-a1-october2026/"],
+  ["A1 Movers","A1.1", 'Language Use Assessment - "Vocabs, Idioms, Grammar"', "https://td-school-llc.github.io/td-school-exam-a1-no8/"],
+  ["A2 Starters","A2B1.1", 'Language Use Assessment - "Verb "To Be" in Positive, Negative, Interrogative, Forms and Word Order"', "https://hummirs.github.io/td-school-exam-a2-1st/"],
+  ["A2 Starters","A2B1.1", 'Reading Assessment - "Family Relationship"', "https://hummirs.github.io/td-school-exam-a2-b1-august2026/"],
+  ["A2 Starters","A2B1.1", 'Writing Assessment - "Friends"', "https://hummirs.github.io/td-school-exam-a2-b1-september2026./"],
+  ["A2 Starters","A2B1.1", 'Speaking Assessment - "Daily Routine"', "https://td-school-llc.github.io/td-school-exam-a2-b1-october2026/"],
+  ["A2 Starters","A2B1.1", 'Language Use Assessment - "Vocabs, Idioms, Grammar"', "https://td-school-llc.github.io/td-school-exam-a2-b1-no8/"],
   ["B1+/B2","B1B2.1", 'Language Use Assessment - "Vocabs, Idioms, Collocations, Grammar"', "https://td-school-llc.github.io/td-school-exam-b-b2-no1/"]
 ];
 $('seedBtn').onclick = async () => {
@@ -335,6 +337,7 @@ $('addBtn').onclick = async () => {
 
 (async function init(){
   $('newLevel').innerHTML = LEVELS.map(l => `<option>${esc(l)}</option>`).join('');
+  $('newLevel').value = current;
   $('newLevel').onchange = syncStage; syncStage();
   render();
   try{ await loadLinks(); }catch(e){ $('warn').hidden = false; $('warn').textContent = '⚠️ Linklər yüklənmədi. İnternet bağlantısını və LINKS_API linkini yoxla.'; }
